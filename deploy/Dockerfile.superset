@@ -1,0 +1,34 @@
+ARG TAG=6.1.0
+FROM docker.io/apache/superset:${TAG}
+
+USER root
+
+# OS-level build dependencies for mysqlclient.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    pkg-config \
+    default-libmysqlclient-dev \
+    gcc \
+    libssl-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+# The official 6.1.0 image already contains:
+# /app/docker/docker-bootstrap.sh
+# /app/docker/docker-init.sh
+# Verify the scripts exist, then add the local requirements file.
+RUN test -x /app/docker/docker-bootstrap.sh \
+    && test -f /app/docker/docker-init.sh \
+    && mkdir -p /app/pythonpath
+
+COPY deploy/requirements-local.txt /app/docker/requirements-local.txt
+
+# Ship both the official 6.1.0 Docker base config and our local override.
+# The base config imports superset_config_docker.py as its final step.
+COPY config/superset_config.py /app/pythonpath/superset_config.py
+COPY --chown=superset:superset \
+    config/superset_config_docker.py \
+    /app/pythonpath/superset_config_docker.py
+
+ENV PYTHONPATH="/app/pythonpath:${PYTHONPATH}"
+
+# The official docker-bootstrap.sh installs requirements-local.txt at startup.
+USER superset

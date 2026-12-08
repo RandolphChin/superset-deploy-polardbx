@@ -1,0 +1,8 @@
+# PolarDB-X SQLAlchemy URI: mysql+pymysql://
+PyMySQL
+
+# MySQL DB-API driver. Requires OS build libraries from Dockerfile.superset.
+mysqlclient==2.3.2
+
+# PostgreSQL DB-API driver for the Superset metadata database.
+psycopg2-binary
